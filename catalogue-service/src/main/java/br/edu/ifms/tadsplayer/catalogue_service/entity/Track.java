@@ -16,6 +16,7 @@ public class Track {
 
     private String title;
     private Integer duration;
+    private Long playCount = 0L;
 
     @ManyToOne
     @JoinColumn(name = "album_id")
@@ -28,6 +29,7 @@ public class Track {
         this.title = title;
         this.duration = duration;
         this.album = album;
+        this.playCount = 0L;
     }
 
     public Long getId() {
@@ -48,6 +50,14 @@ public class Track {
 
     public void setDuration(Integer duration) {
         this.duration = duration;
+    }
+
+    public Long getPlayCount() {
+        return playCount;
+    }
+
+    public void setPlayCount(Long playCount) {
+        this.playCount = playCount;
     }
 
     public Album getAlbum() {

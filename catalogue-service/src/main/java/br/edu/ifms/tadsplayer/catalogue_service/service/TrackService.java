@@ -2,6 +2,7 @@ package br.edu.ifms.tadsplayer.catalogue_service.service;
 
 import java.util.List;
 
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
 import br.edu.ifms.tadsplayer.catalogue_service.entity.Album;
@@ -9,6 +10,8 @@ import br.edu.ifms.tadsplayer.catalogue_service.entity.Track;
 import br.edu.ifms.tadsplayer.catalogue_service.repository.AlbumRepository;
 import br.edu.ifms.tadsplayer.catalogue_service.repository.TrackRepository;
 
+import java.util.Map;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
 @Service
 public class TrackService {
 
@@ -75,5 +78,19 @@ public class TrackService {
 
         repository.deleteById(id);
         return true;
+    }
+
+
+    @RabbitListener(queues = "track.played.queue")
+    public void incrementarPlayCount(Map<String, Object> evento) {
+        if (evento != null && evento.get("trackId") != null) {
+            Long trackId = ((Number) evento.get("trackId")).longValue();
+            Track track = buscarPorId(trackId);
+            if (track != null) {
+                long atual = track.getPlayCount() != null ? track.getPlayCount() : 0L;
+                track.setPlayCount(atual + 1);
+                repository.save(track);
+            }
+        }
     }
 }
